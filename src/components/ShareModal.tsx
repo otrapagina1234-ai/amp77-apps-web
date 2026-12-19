@@ -15,10 +15,12 @@ interface ShareModalProps {
 
 export function ShareModal({ target, onClose }: ShareModalProps) {
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedMsg, setCopiedMsg] = useState(false);
   const [copiedPlay, setCopiedPlay] = useState(false);
 
-  const { title, text, url } = getShareMetadata(target);
-  const externalLinks = getExternalShareLinks(title, text, url);
+  const { title, text, shortText, url } = getShareMetadata(target);
+  const fullMessage = `${text}\n\n${url}`;
+  const externalLinks = getExternalShareLinks(shortText, text, url);
   const canUseNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -35,6 +37,14 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
     if (ok) {
       setCopiedUrl(true);
       setTimeout(() => setCopiedUrl(false), 2000);
+    }
+  }
+
+  async function handleCopyMessage() {
+    const ok = await copyTextToClipboard(fullMessage);
+    if (ok) {
+      setCopiedMsg(true);
+      setTimeout(() => setCopiedMsg(false), 2200);
     }
   }
 
@@ -64,11 +74,11 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
           ? 'Compartir catálogo AMP77 Apps'
           : `Compartir ${target.app.nombre}`
       }
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden"
+        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
@@ -107,10 +117,47 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
             </div>
           </div>
 
+          {/* Full message with link preview */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="share-full-message"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                Mensaje listo para enviar
+              </label>
+              <button
+                type="button"
+                onClick={handleCopyMessage}
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#006B68] rounded-lg hover:bg-[#005E5C] transition-colors whitespace-nowrap shrink-0"
+              >
+                {copiedMsg ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Mensaje copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copiar mensaje</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <textarea
+              id="share-full-message"
+              readOnly
+              rows={5}
+              value={fullMessage}
+              onFocus={(e) => e.currentTarget.select()}
+              className="w-full px-3 py-2.5 text-xs leading-relaxed text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none resize-none"
+            />
+          </div>
+
           {/* Share URL copy box */}
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
-              {target.kind === 'app' ? 'Enlace directo a esta app' : 'Enlace del catálogo'}
+              {target.kind === 'app' ? 'Solo enlace directo' : 'Solo enlace del catálogo'}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -124,7 +171,7 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#006B68] rounded-lg hover:bg-[#005E5C] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
               >
                 {copiedUrl ? (
                   <>

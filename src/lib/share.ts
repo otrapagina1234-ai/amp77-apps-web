@@ -25,20 +25,43 @@ export function getAppShareUrl(appId: string): string {
 export function getShareMetadata(target: ShareTarget): {
   title: string;
   text: string;
+  shortText: string;
   url: string;
 } {
   if (target.kind === 'page') {
+    const url = getPageShareUrl();
     return {
       title: 'AMP77 Apps — Aplicaciones Android',
-      text: 'Descubre el catálogo oficial de aplicaciones Android de AMP77 Apps y sus vídeos en YouTube.',
-      url: getPageShareUrl(),
+      text: [
+        '¡Hola! Estamos empezando con AMP77 Apps, un pequeño proyecto y canal nuevo donde creamos aplicaciones prácticas y gratuitas para Android.',
+        '',
+        'Si te apetece echar un vistazo, probar alguna y dejarnos una reseña en Google Play o tu opinión sobre qué podríamos mejorar, nos ayudarías muchísimo 🙌',
+        '',
+        'Aquí puedes ver todas las apps y sus vídeos de prueba:',
+      ].join('\n'),
+      shortText:
+        'Estamos empezando con AMP77 Apps 🚀 Si pruebas alguna de nuestras apps Android y nos dejas tu opinión o reseña en Google Play, nos ayudas muchísimo:',
+      url,
     };
   }
 
+  const url = getAppShareUrl(target.app.id);
+  const isClosedTest = Boolean(target.app.testingUrl && !target.app.disponible);
+  const closing = isClosedTest
+    ? 'Está en prueba cerrada en Google Play y nos vendría genial tu ayuda probándola y contándonos qué mejorarías.'
+    : 'Si la pruebas y nos dejas una reseña en Google Play o nos dices qué mejorarías, nos ayudarías un montón 🙌';
+
   return {
     title: `${target.app.nombre} — AMP77 Apps`,
-    text: `${target.app.nombre}: ${target.app.descripcion}`,
-    url: getAppShareUrl(target.app.id),
+    text: [
+      `¡Hola! Te comparto ${target.app.nombre}, una app Android de nuestro nuevo canal AMP77 Apps.`,
+      '',
+      target.app.descripcion,
+      '',
+      closing,
+    ].join('\n'),
+    shortText: `Te comparto ${target.app.nombre} de nuestro nuevo canal AMP77 Apps. Si la pruebas y nos cuentas qué mejorar, nos ayudas mucho:`,
+    url,
   };
 }
 
@@ -70,11 +93,15 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   return ok;
 }
 
-export function getExternalShareLinks(title: string, text: string, url: string) {
-  const fullMessage = `${title}\n${url}`;
+export function getExternalShareLinks(
+  shortText: string,
+  text: string,
+  url: string
+) {
+  const fullMessage = `${text}\n\n${url}`;
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(fullMessage)}`,
     telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
-    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
+    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortText)}&url=${encodeURIComponent(url)}`,
   };
 }
