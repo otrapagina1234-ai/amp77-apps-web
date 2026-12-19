@@ -25,6 +25,16 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@AMPAppsoficial';
 export const AMP77_LOGO_URL =
   'https://yt3.googleusercontent.com/XpstEp7v2RddZBiKdzBC3xqEeoqA8rwg5iJON-MFUiKcbmYtdYhKOaZq_wB28gOwo5u-VBtTvko=s150-c-k-c0x00ffffff-no-rj';
 
+export function getTesterRequestMailto(appName?: string): string {
+  const subject = appName
+    ? `Solicitud de acceso como tester — ${appName}`
+    : 'Solicitud de acceso como tester — AMP77 Apps';
+  const body = appName
+    ? `Hola AMP77 Apps, quiero probar ${appName} en prueba cerrada. Mi correo de Google Play es: `
+    : 'Hola AMP77 Apps, quiero unirme como tester a vuestras pruebas cerradas. Mi correo de Google Play es: ';
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export const APP_CATEGORIES = [
   'Productividad',
   'Entretenimiento',

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { ExternalLink, Play, Share2, ShieldCheck, X } from 'lucide-react';
-import type { AppCatalogItem } from '../types/app';
+import { ExternalLink, Mail, Play, Share2, ShieldCheck, X } from 'lucide-react';
+import { getTesterRequestMailto, type AppCatalogItem } from '../types/app';
 import { AppIcon } from './AppIcon';
 import { VideoThumbnail } from './VideoThumbnail';
 
@@ -27,6 +27,8 @@ export function AppDetailModal({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, disableEscape]);
+
+  const isClosedTest = Boolean(app.testingUrl && !app.disponible);
 
   return (
     <div
@@ -95,44 +97,48 @@ export function AppDetailModal({
             />
           )}
 
-          {app.testingUrl && !app.disponible && (
-            <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 leading-relaxed">
-              Aplicación en prueba cerrada: pulsa primero <strong>Unirse como tester</strong> con tu
-              cuenta de Google y después podrás descargarla desde Google Play.
-            </p>
+          {isClosedTest && (
+            <div className="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 leading-relaxed space-y-1.5">
+              <p>
+                <strong>Prueba cerrada en Google Play:</strong> antes de poder descargarla, debemos
+                añadir tu correo Gmail a la lista de testers (si entras sin autorización, Google Play
+                muestra «App no disponible»).
+              </p>
+              <p className="text-amber-900">
+                ¿Ya te hemos confirmado el alta?{' '}
+                <a
+                  href={app.testingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline underline-offset-2 hover:text-slate-950"
+                >
+                  Abrir invitación de tester
+                </a>
+              </p>
+            </div>
           )}
 
           <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
-            {app.testingUrl && (
+            {isClosedTest ? (
               <a
-                href={app.testingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getTesterRequestMailto(app.nombre)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#006B68] rounded-lg hover:bg-[#005E5C] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Unirse como tester</span>
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>Solicitar acceso de tester</span>
               </a>
-            )}
-
-            {app.playStore && (
-              <a
-                href={app.playStore}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                  app.testingUrl && !app.disponible
-                    ? 'text-[#006B68] bg-emerald-50 border border-emerald-200 hover:bg-emerald-100/80'
-                    : 'text-white bg-[#006B68] hover:bg-[#005E5C]'
-                }`}
-              >
-                <span>
-                  {app.testingUrl && !app.disponible
-                    ? 'Abrir en Google Play'
-                    : 'Descargar en Google Play'}
-                </span>
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
-              </a>
+            ) : (
+              app.playStore && (
+                <a
+                  href={app.playStore}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#006B68] rounded-lg hover:bg-[#005E5C] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Descargar en Google Play</span>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )
             )}
 
             {app.videoYoutube && (

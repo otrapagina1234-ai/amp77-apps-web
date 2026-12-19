@@ -1,6 +1,10 @@
 import { YOUTUBE_CHANNEL_URL } from '../types/app';
 
-export function Header() {
+interface HeaderProps {
+  hasTestingApps?: boolean;
+}
+
+export function Header({ hasTestingApps = true }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
@@ -22,6 +26,26 @@ export function Header() {
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Catálogo
+          </a>
+          <a
+            href="#filosofia"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Cómo creamos
+          </a>
+          {hasTestingApps && (
+            <a
+              href="#pruebas"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Pruebas
+            </a>
+          )}
+          <a
+            href="#preguntas"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Preguntas
           </a>
           <a
             href="#contacto"
