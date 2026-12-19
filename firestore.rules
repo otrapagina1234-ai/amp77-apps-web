@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'otrapagina1234@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalHttpsUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https://.*'));
+    }
+
+    function isOptionalIconSrc(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^\\./assets/[a-zA-Z0-9_/-]+\\.(png|jpg|jpeg|webp|svg)$')
+      );
+    }
+
+    function isValidApp(data) {
+      return data.keys().hasAll([
+          'nombre',
+          'descripcion',
+          'categoria',
+          'estado',
+          'disponible',
+          'destacada',
+          'orden',
+          'icono',
+          'playStore',
+          'videoYoutube',
+          'privacidad',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'nombre',
+          'descripcion',
+          'categoria',
+          'estado',
+          'disponible',
+          'destacada',
+          'orden',
+          'icono',
+          'playStore',
+          'testingUrl',
+          'videoYoutube',
+          'privacidad',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 100 &&
+        data.descripcion is string && data.descripcion.size() >= 1 && data.descripcion.size() <= 600 &&
+        data.categoria is string && data.categoria.size() >= 1 && data.categoria.size() <= 40 &&
+        data.estado is string && data.estado.size() >= 1 && data.estado.size() <= 60 &&
+        data.disponible is bool &&
+        data.destacada is bool &&
+        data.orden is number && data.orden >= 0 && data.orden <= 9999 &&
+        isOptionalIconSrc(data.icono, 500) &&
+        isOptionalHttpsUrl(data.playStore, 500) &&
+        (!('testingUrl' in data) || isOptionalHttpsUrl(data.testingUrl, 500)) &&
+        isOptionalHttpsUrl(data.videoYoutube, 300) &&
+        isOptionalHttpsUrl(data.privacidad, 500) &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['seeded', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['seeded', 'updatedBy', 'updatedAt']) &&
+        data.seeded is bool &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    match /apps/{appId} {
+      // Public catalog contains zero PII; readable by visitors without login
+      allow get: if isValidId(appId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(appId) &&
+        isValidApp(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(appId) &&
+        isValidApp(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nombre',
+            'descripcion',
+            'categoria',
+            'estado',
+            'disponible',
+            'destacada',
+            'orden',
+            'icono',
+            'playStore',
+            'testingUrl',
+            'videoYoutube',
+            'privacidad',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['destacada', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['orden', 'updatedAt'])
+        );
+
+      allow delete: if isAdmin() && isValidId(appId);
+    }
+
+    match /catalogMeta/{metaId} {
+      allow get: if isValidId(metaId);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(metaId) &&
+        isValidCatalogMeta(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(metaId) &&
+        isValidCatalogMeta(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedBy', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

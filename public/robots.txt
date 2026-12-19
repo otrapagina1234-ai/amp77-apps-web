@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://otrapagina1234-ai.github.io/sitemap.xml

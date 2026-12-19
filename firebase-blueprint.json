@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "AppCatalogItem": {
+      "title": "AppCatalogItem",
+      "description": "Public Android application listing for AMP77 Apps catalog.",
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "Application display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Concise description of the application.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "categoria": {
+          "type": "string",
+          "description": "Application category label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "estado": {
+          "type": "string",
+          "description": "Availability status text.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "disponible": {
+          "type": "boolean",
+          "description": "Whether the app is currently live on Google Play."
+        },
+        "destacada": {
+          "type": "boolean",
+          "description": "Whether the app is highlighted as featured."
+        },
+        "orden": {
+          "type": "number",
+          "description": "Display sort order (0-9999)."
+        },
+        "icono": {
+          "type": "string",
+          "description": "HTTPS URL or local ./assets/... path for the app icon image, or empty string.",
+          "maxLength": 500
+        },
+        "playStore": {
+          "type": "string",
+          "description": "HTTPS URL to Google Play Store listing, or empty string.",
+          "maxLength": 500
+        },
+        "testingUrl": {
+          "type": "string",
+          "description": "Optional HTTPS URL to Google Play closed testing opt-in page, or empty string.",
+          "maxLength": 500
+        },
+        "videoYoutube": {
+          "type": "string",
+          "description": "HTTPS URL to YouTube video demo, or empty string.",
+          "maxLength": 300
+        },
+        "privacidad": {
+          "type": "string",
+          "description": "HTTPS URL to privacy policy, or empty string.",
+          "maxLength": 500
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the verified admin who created the entry.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "nombre",
+        "descripcion",
+        "categoria",
+        "estado",
+        "disponible",
+        "destacada",
+        "orden",
+        "icono",
+        "playStore",
+        "videoYoutube",
+        "privacidad",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sentinel metadata document tracking initial catalog seeding.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "True once initial AMP77 Apps catalog has been seeded."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who updated catalog metadata.",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of metadata update."
+        }
+      },
+      "required": ["seeded", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Optional allowlisted admin document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/AppCatalogItem" },
+      "description": "Publicly readable catalog of AMP77 Android applications; writable only by verified admin."
+    },
+    "/catalogMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Catalog initialization sentinel metadata."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role records (read-only from client)."
+    }
+  }
+}

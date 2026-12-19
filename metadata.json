@@ -1,0 +1,6 @@
+{
+  "name": "AMP77 Apps",
+  "description": "Catálogo oficial de aplicaciones Android de AMP77 Apps en Google Play y YouTube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
