@@ -101,9 +101,11 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
             {target.kind === 'app' ? (
               <AppIcon src={target.app.icono} name={target.app.nombre} size="sm" />
             ) : (
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#005E5C] text-white flex items-center justify-center font-display font-bold text-sm shrink-0">
-                A77
-              </div>
+              <img
+                src="./amp77-logo.jpg"
+                alt="Logotipo de AMP77 Apps"
+                className="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200"
+              />
             )}
             <div className="min-w-0">
               <p className="text-sm font-bold text-slate-900 truncate">

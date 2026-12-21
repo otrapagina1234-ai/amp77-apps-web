@@ -1,22 +1,32 @@
+import { isInsideAiStudio } from './environment';
 import type { AppCatalogItem } from '../types/app';
+
+const PUBLIC_SITE_ORIGIN = 'https://otrapagina1234-ai.github.io';
 
 export type ShareTarget =
   | { kind: 'page' }
   | { kind: 'app'; app: AppCatalogItem };
 
+function getPublicBaseUrl(): string {
+  if (typeof window === 'undefined') return `${PUBLIC_SITE_ORIGIN}/`;
+  const host = window.location.hostname.toLowerCase();
+  const isNonPublicHost =
+    isInsideAiStudio() ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.run.app') ||
+    host.endsWith('.ai.studio');
+
+  if (isNonPublicHost) return `${PUBLIC_SITE_ORIGIN}/`;
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
 export function getPageShareUrl(): string {
-  if (typeof window === 'undefined') return 'https://otrapagina1234-ai.github.io/';
-  const url = new URL(window.location.href);
-  url.searchParams.delete('app');
-  url.hash = '';
-  return url.toString();
+  return getPublicBaseUrl();
 }
 
 export function getAppShareUrl(appId: string): string {
-  if (typeof window === 'undefined') {
-    return `https://otrapagina1234-ai.github.io/?app=${encodeURIComponent(appId)}`;
-  }
-  const url = new URL(window.location.href);
+  const url = new URL(getPublicBaseUrl());
   url.searchParams.set('app', appId);
   url.hash = '';
   return url.toString();
