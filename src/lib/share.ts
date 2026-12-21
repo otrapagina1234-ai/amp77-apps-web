@@ -26,6 +26,7 @@ export function getShareMetadata(target: ShareTarget): {
   title: string;
   text: string;
   shortText: string;
+  footer: string;
   url: string;
 } {
   if (target.kind === 'page') {
@@ -40,7 +41,9 @@ export function getShareMetadata(target: ShareTarget): {
         'Aquí puedes ver todas las apps y sus vídeos de prueba:',
       ].join('\n'),
       shortText:
-        'Estamos empezando con AMP77 Apps 🚀 Si pruebas alguna de nuestras apps Android y nos dejas tu opinión o reseña en Google Play, nos ayudas muchísimo:',
+        'Estamos empezando con AMP77 Apps 🚀 Si pruebas alguna app y nos dejas tu opinión o reseña en Google Play, nos ayudas mucho. ¡Felices fiestas y próspero Año Nuevo! 🎄✨',
+      footer:
+        '¡Y aprovechamos para desearos unas muy felices fiestas y un próspero Año Nuevo lleno de salud, paz e ilusión! 🎄✨',
       url,
     };
   }
@@ -60,7 +63,9 @@ export function getShareMetadata(target: ShareTarget): {
       '',
       closing,
     ].join('\n'),
-    shortText: `Te comparto ${target.app.nombre} de nuestro nuevo canal AMP77 Apps. Si la pruebas y nos cuentas qué mejorar, nos ayudas mucho:`,
+    shortText: `Te comparto ${target.app.nombre} de AMP77 Apps. ¡Gracias por probarla y felices fiestas! 🎄✨`,
+    footer:
+      '¡Felices fiestas y un muy feliz Año Nuevo lleno de salud y buenos momentos! 🎄✨',
     url,
   };
 }
@@ -96,12 +101,14 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
 export function getExternalShareLinks(
   shortText: string,
   text: string,
-  url: string
+  url: string,
+  footer = ''
 ) {
-  const fullMessage = `${text}\n\n${url}`;
+  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n\n${url}`;
+  const telegramText = footer ? `${text}\n\n${footer}` : text;
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(fullMessage)}`,
-    telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+    telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(telegramText)}`,
     x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortText)}&url=${encodeURIComponent(url)}`,
   };
 }
