@@ -19,7 +19,7 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
   const [copiedPlay, setCopiedPlay] = useState(false);
 
   const { title, text, shortText, footer, url } = getShareMetadata(target);
-  const fullMessage = `${text}\n${url}\n\n${footer}`;
+  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n${url}`;
   const externalLinks = getExternalShareLinks(shortText, text, url, footer);
   const canUseNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -59,7 +59,7 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
   async function handleNativeShare() {
     if (!canUseNativeShare) return;
     try {
-      await navigator.share({ title, text: `${text}\n\n${footer}`, url });
+      await navigator.share({ title, text: footer ? `${text}\n\n${footer}` : text, url });
     } catch {
       // User cancelled or iframe blocked native share; modal remains open with copy/social options
     }

@@ -3,6 +3,13 @@ import type { AppCatalogItem } from '../types/app';
 
 const PUBLIC_SITE_ORIGIN = 'https://otrapagina1234-ai.github.io';
 
+const STATIC_SHARE_CARD_IDS = new Set([
+  'fichaje-facil',
+  'teletdt-espana',
+  'ruta-express',
+  'migopdf',
+]);
+
 export type ShareTarget =
   | { kind: 'page' }
   | { kind: 'app'; app: AppCatalogItem };
@@ -26,11 +33,26 @@ export function getPageShareUrl(): string {
 }
 
 export function getAppShareUrl(appId: string): string {
-  const url = new URL(getPublicBaseUrl());
+  const base = getPublicBaseUrl().replace(/\/?$/, '/');
+  if (STATIC_SHARE_CARD_IDS.has(appId)) {
+    return `${base}apps/${encodeURIComponent(appId)}/`;
+  }
+  const url = new URL(base);
   url.searchParams.set('app', appId);
   url.hash = '';
   return url.toString();
 }
+
+const APP_HOOKS: Record<string, string> = {
+  'fichaje-facil':
+    '¿Cansado de complicarte con tu control horario? Con Fichaje Facil fichas en 1 toque y sacas el informe al instante. ¡Pruébala gratis y dinos qué te parece!',
+  'teletdt-espana':
+    '¡Toda la TDT y la radio de España en el bolsillo! TeleTDT va rápida, clara y con guía de canales. Échale un ojo y cuéntanos qué mejorarías:',
+  'ruta-express':
+    '¡Ya está en Google Play! Organiza tus escapadas y guarda tus rutas incluso sin conexión con RutaExpress. Si la pruebas, tu reseña nos ayuda un montón:',
+  migopdf:
+    'Une, comprime y firma PDFs en segundos sin crear cuentas con MigoPDF. Estamos buscando testers antes de lanzarla: ¿te animas a probarla?',
+};
 
 export function getShareMetadata(target: ShareTarget): {
   title: string;
@@ -43,39 +65,27 @@ export function getShareMetadata(target: ShareTarget): {
     const url = getPageShareUrl();
     return {
       title: 'AMP77 Apps — Aplicaciones Android',
-      text: [
-        '¡Hola! Estamos empezando con AMP77 Apps, un pequeño proyecto y canal nuevo donde creamos aplicaciones prácticas y gratuitas para Android.',
-        '',
-        'Si te apetece echar un vistazo, probar alguna y dejarnos una reseña en Google Play o tu opinión sobre qué podríamos mejorar, nos ayudarías muchísimo 🙌',
-        '',
-        'Aquí puedes ver todas las apps y sus vídeos de prueba:',
-      ].join('\n'),
-      shortText:
-        'Estamos empezando con AMP77 Apps 🚀 Si pruebas alguna app y nos dejas tu opinión o reseña en Google Play, nos ayudas mucho. ¡Felices fiestas y próspero Año Nuevo! 🎄✨',
-      footer:
-        '¡Y aprovechamos para desearos unas muy felices fiestas y un próspero Año Nuevo lleno de salud, paz e ilusión! 🎄✨',
+      text: 'Apps Android útiles, rápidas y gratis en Google Play. Somos un canal nuevo: prueba alguna y dinos qué mejorarías 👇',
+      shortText: 'Apps Android útiles y gratis en Google Play. ¡Pruébalas y cuéntanos qué mejorar! 🚀',
+      footer: '¡Gracias por apoyar un proyecto nuevo!',
       url,
     };
   }
 
   const url = getAppShareUrl(target.app.id);
+  const customHook = APP_HOOKS[target.app.id];
   const isClosedTest = Boolean(target.app.testingUrl && !target.app.disponible);
-  const closing = isClosedTest
-    ? 'Está en prueba cerrada en Google Play y nos vendría genial tu ayuda probándola y contándonos qué mejorarías.'
-    : 'Si la pruebas y nos dejas una reseña en Google Play o nos dices qué mejorarías, nos ayudarías un montón 🙌';
+  const text = customHook
+    ? customHook
+    : isClosedTest
+      ? `¡Prueba antes que nadie ${target.app.nombre}! Está en prueba cerrada en Google Play y tu opinión nos ayuda mucho:`
+      : `Descubre ${target.app.nombre} para Android. ${target.app.descripcion} ¡Si la pruebas, nos ayudas con tu reseña!`;
 
   return {
     title: `${target.app.nombre} — AMP77 Apps`,
-    text: [
-      `¡Hola! Te comparto ${target.app.nombre}, una app Android de nuestro nuevo canal AMP77 Apps.`,
-      '',
-      target.app.descripcion,
-      '',
-      closing,
-    ].join('\n'),
-    shortText: `Te comparto ${target.app.nombre} de AMP77 Apps. ¡Gracias por probarla y felices fiestas! 🎄✨`,
-    footer:
-      '¡Felices fiestas y un muy feliz Año Nuevo lleno de salud y buenos momentos! 🎄✨',
+    text,
+    shortText: customHook || `Prueba ${target.app.nombre} de AMP77 Apps:`,
+    footer: '',
     url,
   };
 }
@@ -114,7 +124,7 @@ export function getExternalShareLinks(
   url: string,
   footer = ''
 ) {
-  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n\n${url}`;
+  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n${url}`;
   const telegramText = footer ? `${text}\n\n${footer}` : text;
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(fullMessage)}`,
