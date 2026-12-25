@@ -15,12 +15,12 @@ interface ShareModalProps {
 
 export function ShareModal({ target, onClose }: ShareModalProps) {
   const [copiedUrl, setCopiedUrl] = useState(false);
-  const [copiedMsg, setCopiedMsg] = useState(false);
+  const [copiedPost, setCopiedPost] = useState(false);
+  const [copiedComment, setCopiedComment] = useState(false);
   const [copiedPlay, setCopiedPlay] = useState(false);
 
-  const { title, text, shortText, footer, url } = getShareMetadata(target);
-  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n${url}`;
-  const externalLinks = getExternalShareLinks(shortText, text, url, footer);
+  const { title, postText, firstComment, shortText, url } = getShareMetadata(target);
+  const externalLinks = getExternalShareLinks(shortText, url);
   const canUseNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -40,11 +40,19 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
     }
   }
 
-  async function handleCopyMessage() {
-    const ok = await copyTextToClipboard(fullMessage);
+  async function handleCopyPost() {
+    const ok = await copyTextToClipboard(postText);
     if (ok) {
-      setCopiedMsg(true);
-      setTimeout(() => setCopiedMsg(false), 2200);
+      setCopiedPost(true);
+      setTimeout(() => setCopiedPost(false), 2200);
+    }
+  }
+
+  async function handleCopyComment() {
+    const ok = await copyTextToClipboard(firstComment);
+    if (ok) {
+      setCopiedComment(true);
+      setTimeout(() => setCopiedComment(false), 2200);
     }
   }
 
@@ -59,7 +67,7 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
   async function handleNativeShare() {
     if (!canUseNativeShare) return;
     try {
-      await navigator.share({ title, text: footer ? `${text}\n\n${footer}` : text, url });
+      await navigator.share({ title, text: shortText, url });
     } catch {
       // User cancelled or iframe blocked native share; modal remains open with copy/social options
     }
@@ -95,7 +103,7 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-4">
           {/* Preview header */}
           <div className="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
             {target.kind === 'app' ? (
@@ -119,40 +127,77 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
             </div>
           </div>
 
-          {/* Full message with link preview */}
-          <div className="space-y-2">
+          {/* 1. Main post text (no link, high hook) */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <label
-                htmlFor="share-full-message"
+                htmlFor="share-post-text"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Mensaje listo para enviar
+                1. Texto principal (sin enlace)
               </label>
               <button
                 type="button"
-                onClick={handleCopyMessage}
+                onClick={handleCopyPost}
                 className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#006B68] rounded-lg hover:bg-[#005E5C] transition-colors whitespace-nowrap shrink-0"
               >
-                {copiedMsg ? (
+                {copiedPost ? (
                   <>
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Mensaje copiado</span>
+                    <span>Copiado</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Copiar mensaje</span>
+                    <span>Copiar texto</span>
                   </>
                 )}
               </button>
             </div>
             <textarea
-              id="share-full-message"
+              id="share-post-text"
               readOnly
-              rows={5}
-              value={fullMessage}
+              rows={4}
+              value={postText}
               onFocus={(e) => e.currentTarget.select()}
-              className="w-full px-3 py-2.5 text-xs leading-relaxed text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none resize-none"
+              className="w-full px-3 py-2 text-xs leading-relaxed text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none resize-none"
+            />
+          </div>
+
+          {/* 2. First comment (with direct link) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="share-first-comment"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                2. Primer comentario (con enlace)
+              </label>
+              <button
+                type="button"
+                onClick={handleCopyComment}
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              >
+                {copiedComment ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copiar comentario</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <textarea
+              id="share-first-comment"
+              readOnly
+              rows={3}
+              value={firstComment}
+              onFocus={(e) => e.currentTarget.select()}
+              className="w-full px-3 py-2 text-xs leading-relaxed text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none resize-none"
             />
           </div>
 
@@ -251,20 +296,21 @@ export function ShareModal({ target, onClose }: ShareModalProps) {
                 WhatsApp
               </a>
               <a
-                href={externalLinks.telegram}
+                href={externalLinks.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 px-3 text-center text-xs font-semibold text-sky-900 bg-sky-50 border border-sky-200/80 rounded-lg hover:bg-sky-100/70 transition-colors whitespace-nowrap"
+                className="py-2.5 px-3 text-center text-xs font-semibold text-blue-900 bg-blue-50 border border-blue-200/80 rounded-lg hover:bg-blue-100/70 transition-colors whitespace-nowrap"
               >
-                Telegram
+                Facebook
               </a>
               <a
-                href={externalLinks.x}
+                href={externalLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 px-3 text-center text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200/80 transition-colors whitespace-nowrap"
+                onClick={() => void handleCopyPost()}
+                className="py-2.5 px-3 text-center text-xs font-semibold text-red-900 bg-red-50 border border-red-200/80 rounded-lg hover:bg-red-100/70 transition-colors whitespace-nowrap"
               >
-                X
+                YouTube
               </a>
             </div>
           </div>

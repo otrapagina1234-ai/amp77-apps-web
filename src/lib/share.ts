@@ -43,49 +43,142 @@ export function getAppShareUrl(appId: string): string {
   return url.toString();
 }
 
-const APP_HOOKS: Record<string, string> = {
-  'fichaje-facil':
-    '¿Cansado de complicarte con tu control horario? Con Fichaje Facil fichas en 1 toque y sacas el informe al instante. ¡Pruébala gratis y dinos qué te parece!',
-  'teletdt-espana':
-    '¡Toda la TDT y la radio de España en el bolsillo! TeleTDT va rápida, clara y con guía de canales. Échale un ojo y cuéntanos qué mejorarías:',
-  'ruta-express':
-    '¡Ya está en Google Play! Organiza tus escapadas y guarda tus rutas incluso sin conexión con RutaExpress. Si la pruebas, tu reseña nos ayuda un montón:',
-  migopdf:
-    'Une, comprime y firma PDFs en segundos sin crear cuentas con MigoPDF. Estamos buscando testers antes de lanzarla: ¿te animas a probarla?',
+interface ShareCopy {
+  postText: string;
+  commentIntro: string;
+  shortText: string;
+}
+
+const APP_COPY: Record<string, ShareCopy> = {
+  'fichaje-facil': {
+    postText: [
+      '¿Sigues peleándote con hojas de Excel o papeles para llevar tu control horario? ⏱️',
+      '',
+      'Con Fichaje Facil registras tu jornada en 1 toque (turnos continuos, partidos o nocturnos), ves tu saldo de horas y mandas el informe en PDF o WhatsApp al instante.',
+      '',
+      'Es gratis para Android y acabo de dejaros un vídeo real de cómo funciona.',
+      '👇 El enlace está en el primer comentario.',
+    ].join('\n'),
+    commentIntro: 'Aquí tienes Fichaje Facil y su vídeo demo:',
+    shortText:
+      'Ficha tu jornada en 1 toque y saca informes PDF/WhatsApp al instante con Fichaje Facil. Gratis en Android 👇',
+  },
+  'teletdt-espana': {
+    postText: [
+      '¿Te ha pasado querer ver un partido o el telediario en el móvil y toparte con apps lentas o llenas de líos? 📺',
+      '',
+      'Con TeleTDT llevas la TDT de España y la radio nacional en el bolsillo: carga rápido, tiene guía de programación EPG y puedes guardar tus canales favoritos en móvil o tablet.',
+      '',
+      'Gratis en Google Play y con vídeo para verla antes de bajarla.',
+      '👇 Os dejo el enlace en el primer comentario.',
+    ].join('\n'),
+    commentIntro: 'Aquí tienes TeleTDT y su vídeo demo:',
+    shortText:
+      'Toda la TDT de España y la radio nacional en el móvil o tablet con TeleTDT. ¡Rápida, clara y gratis! 👇',
+  },
+  'ruta-express': {
+    postText: [
+      '¡Por fin salió en Google Play! 🎉',
+      '',
+      'Si te encanta improvisar escapadas, seguro que alguna vez te quedaste sin cobertura justo buscando tu ruta. Con RutaExpress organizas tu viaje y lo llevas todo guardado incluso offline.',
+      '',
+      'Ya está disponible gratis y vuestra reseña en Google Play me ayudaría un mundo a crecer.',
+      '👇 El enlace directo está en el primer comentario.',
+    ].join('\n'),
+    commentIntro: 'Aquí tienes RutaExpress en mi web con su vídeo:',
+    shortText:
+      '¡RutaExpress ya está en Google Play! Organiza tus viajes y llévalos incluso sin conexión 👇',
+  },
+  migopdf: {
+    postText: [
+      '¿Solo querías firmar o comprimir un PDF y te pidieron registrarte y pagar? Qué rabia da eso 😅',
+      '',
+      'Estoy terminando MigoPDF para Android: une, comprime, divide y firma PDFs en segundos, gratis y sin crear cuentas.',
+      '',
+      'Ahora mismo está en prueba cerrada y busco gente que quiera probarla antes que nadie y decirme qué mejorar.',
+      '👇 Os dejo el enlace para pedir acceso en el primer comentario.',
+    ].join('\n'),
+    commentIntro: 'Aquí tienes el vídeo de MigoPDF y el botón para pedir acceso:',
+    shortText:
+      'Une, comprime y firma PDFs en segundos sin crear cuentas con MigoPDF. ¡Buscamos testers antes del lanzamiento! 👇',
+  },
 };
 
 export function getShareMetadata(target: ShareTarget): {
   title: string;
-  text: string;
+  postText: string;
+  firstComment: string;
   shortText: string;
-  footer: string;
   url: string;
 } {
   if (target.kind === 'page') {
     const url = getPageShareUrl();
+    const postText = [
+      '¿Harto de instalar apps llenas de menús raros, registros obligatorios o que no cumplen lo que prometen?',
+      '',
+      'Estoy creando mis propias apps gratis para Android: fichar en el trabajo en 1 toque, ver la TDT y la radio de España en directo, organizar escapadas sin conexión y manejar PDFs sin crear cuentas.',
+      '',
+      'Acabo de juntarlas todas en una sola web, con vídeos reales de cada una para que veas cómo van antes de bajarlas. Soy un proyecto pequeño y cada reseña u opinión vuestra me ayuda una barbaridad.',
+      '',
+      '👇 Os dejo el enlace en el primer comentario.',
+    ].join('\n');
+
     return {
       title: 'AMP77 Apps — Aplicaciones Android',
-      text: 'Apps Android útiles, rápidas y gratis en Google Play. Somos un canal nuevo: prueba alguna y dinos qué mejorarías 👇',
-      shortText: 'Apps Android útiles y gratis en Google Play. ¡Pruébalas y cuéntanos qué mejorar! 🚀',
-      footer: '¡Gracias por apoyar un proyecto nuevo!',
+      postText,
+      firstComment: `Aquí tenéis la web con todas las apps y sus vídeos:\n${url}\n\nSi probáis alguna, contadme qué tal os va o qué mejoraríais 🙌`,
+      shortText:
+        'Apps Android útiles, rápidas y gratis en Google Play (con vídeo demo de cada una). ¡Pruébalas y cuéntanos qué mejorar! 👇',
       url,
     };
   }
 
   const url = getAppShareUrl(target.app.id);
-  const customHook = APP_HOOKS[target.app.id];
+  const custom = APP_COPY[target.app.id];
   const isClosedTest = Boolean(target.app.testingUrl && !target.app.disponible);
-  const text = customHook
-    ? customHook
-    : isClosedTest
-      ? `¡Prueba antes que nadie ${target.app.nombre}! Está en prueba cerrada en Google Play y tu opinión nos ayuda mucho:`
-      : `Descubre ${target.app.nombre} para Android. ${target.app.descripcion} ¡Si la pruebas, nos ayudas con tu reseña!`;
+
+  if (custom) {
+    const commentClosing = isClosedTest
+      ? 'Pide acceso con tu correo de Google Play y te añado enseguida 🙌'
+      : 'Si la pruebas, déjanos tu reseña en Google Play o cuéntanos qué mejorarías 🙌';
+    return {
+      title: `${target.app.nombre} — AMP77 Apps`,
+      postText: custom.postText,
+      firstComment: `${custom.commentIntro}\n${url}\n\n${commentClosing}`,
+      shortText: custom.shortText,
+      url,
+    };
+  }
+
+  const fallbackPost = isClosedTest
+    ? [
+        `¿Quieres probar ${target.app.nombre} antes que nadie? 🚀`,
+        '',
+        target.app.descripcion,
+        '',
+        'Está en prueba cerrada en Google Play y tu opinión nos ayuda muchísimo a pulirla antes del lanzamiento.',
+        '👇 Te dejo el enlace en el primer comentario.',
+      ].join('\n')
+    : [
+        `Una app práctica y sin rodeos para tu Android: ${target.app.nombre} ✨`,
+        '',
+        target.app.descripcion,
+        '',
+        'Gratis en Google Play y con vídeo real para verla antes de instalar.',
+        '👇 Te dejo el enlace en el primer comentario.',
+      ].join('\n');
+
+  const fallbackComment = isClosedTest
+    ? `Aquí tienes ${target.app.nombre} y el botón para pedir acceso:\n${url}\n\n¡Cualquier sugerencia es bienvenida! 🙌`
+    : `Aquí tienes ${target.app.nombre} y su vídeo demo:\n${url}\n\nSi la pruebas, tu reseña en Google Play nos ayuda un montón 🙌`;
 
   return {
     title: `${target.app.nombre} — AMP77 Apps`,
-    text,
-    shortText: customHook || `Prueba ${target.app.nombre} de AMP77 Apps:`,
-    footer: '',
+    postText: fallbackPost,
+    firstComment: fallbackComment,
+    shortText: isClosedTest
+      ? `¡Prueba antes que nadie ${target.app.nombre}! En prueba cerrada en Google Play 👇`
+      : `Descubre ${target.app.nombre} gratis para Android 👇`,
     url,
   };
 }
@@ -118,17 +211,11 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   return ok;
 }
 
-export function getExternalShareLinks(
-  shortText: string,
-  text: string,
-  url: string,
-  footer = ''
-) {
-  const fullMessage = footer ? `${text}\n${url}\n\n${footer}` : `${text}\n${url}`;
-  const telegramText = footer ? `${text}\n\n${footer}` : text;
+export function getExternalShareLinks(shortText: string, url: string) {
+  const fullMessage = `${shortText}\n${url}`;
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(fullMessage)}`,
-    telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(telegramText)}`,
-    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortText)}&url=${encodeURIComponent(url)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(shortText)}`,
+    youtube: 'https://www.youtube.com/@AMPAppsoficial',
   };
 }
