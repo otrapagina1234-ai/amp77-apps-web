@@ -175,9 +175,21 @@ export async function fetchCatalogApps(): Promise<CatalogFetchResult> {
         }
       }
       if (app.id === 'ruta-express' && latestRutaExpress) {
-        if (!app.testingUrl && !app.playStore && !app.privacidad) {
+        if (!app.playStore && !app.disponible) {
           needsCatalogSync = true;
           return latestRutaExpress;
+        }
+        if (!app.disponible || app.testingUrl) {
+          needsCatalogSync = true;
+          return {
+            ...app,
+            disponible: true,
+            estado: latestRutaExpress.estado,
+            testingUrl: '',
+            playStore: app.playStore || latestRutaExpress.playStore,
+            icono: app.icono || latestRutaExpress.icono,
+            orden: latestRutaExpress.orden,
+          };
         }
         if (!app.icono && latestRutaExpress.icono) {
           needsCatalogSync = true;
@@ -286,9 +298,19 @@ export async function syncCatalogUpdatesInFirestore(): Promise<void> {
       });
     } else {
       const data = rutaSnap.data();
-      if (!data.testingUrl && !data.playStore && !data.privacidad) {
+      if (!data.playStore && !data.disponible) {
         batch.update(rutaRef, {
           ...validRuta,
+          updatedAt: serverTimestamp(),
+        });
+      } else if (!data.disponible || Boolean(data.testingUrl)) {
+        batch.update(rutaRef, {
+          disponible: true,
+          estado: validRuta.estado,
+          testingUrl: '',
+          playStore: typeof data.playStore === 'string' && data.playStore ? data.playStore : validRuta.playStore,
+          icono: typeof data.icono === 'string' && data.icono ? data.icono : validRuta.icono,
+          orden: validRuta.orden,
           updatedAt: serverTimestamp(),
         });
       } else if (!data.icono && validRuta.icono) {

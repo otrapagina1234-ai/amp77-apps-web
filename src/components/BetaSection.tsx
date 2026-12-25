@@ -59,9 +59,10 @@ export function BetaSection({ testingApps }: BetaSectionProps) {
                 Prueba nuestras próximas apps antes del lanzamiento
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                <strong>{testingApps.map((a) => a.nombre).join(' y ')}</strong> están actualmente
-                en prueba cerrada en Google Play. Pide acceso con tu correo de Google Play y te
-                activamos la invitación.
+                <strong>{testingApps.map((a) => a.nombre).join(' y ')}</strong>{' '}
+                {testingApps.length === 1 ? 'está actualmente' : 'están actualmente'} en prueba
+                cerrada en Google Play. Pide acceso con tu correo de Google Play y te activamos la
+                invitación.
               </p>
             </div>
 

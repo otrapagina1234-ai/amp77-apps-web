@@ -352,7 +352,7 @@ export function DevMenuDrawer({
                   Guardar novedades del catálogo en Firestore
                 </p>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Actualiza TeleTDT, MigoPDF y RutaExpress (prueba cerrada) en Firestore con sus
+                  Actualiza TeleTDT, RutaExpress (ya en Google Play) y MigoPDF en Firestore con sus
                   últimos enlaces.
                 </p>
               </div>
