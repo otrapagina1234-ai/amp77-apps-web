@@ -32,10 +32,26 @@ export function getPageShareUrl(): string {
   return getPublicBaseUrl();
 }
 
-export function getAppShareUrl(appId: string): string {
+function resolveStaticShareCardId(appId: string, appName = ''): string | null {
+  if (STATIC_SHARE_CARD_IDS.has(appId)) return appId;
+  const normalizedId = appId.toLowerCase();
+  const normalizedName = appName.toLowerCase().replace(/\s+/g, '');
+
+  for (const slug of STATIC_SHARE_CARD_IDS) {
+    if (normalizedId.startsWith(`${slug}-`)) return slug;
+  }
+  if (normalizedName.includes('fichaje') || normalizedId.includes('fichaje')) return 'fichaje-facil';
+  if (normalizedName.includes('teletdt') || normalizedId.includes('teletdt')) return 'teletdt-espana';
+  if (normalizedName.includes('rutaexpress') || normalizedId.includes('ruta')) return 'ruta-express';
+  if (normalizedName.includes('migopdf') || normalizedId.includes('migopdf')) return 'migopdf';
+  return null;
+}
+
+export function getAppShareUrl(appId: string, appName = ''): string {
   const base = getPublicBaseUrl().replace(/\/?$/, '/');
-  if (STATIC_SHARE_CARD_IDS.has(appId)) {
-    return `${base}apps/${encodeURIComponent(appId)}/`;
+  const cardSlug = resolveStaticShareCardId(appId, appName);
+  if (cardSlug) {
+    return `${base}apps/${encodeURIComponent(cardSlug)}/`;
   }
   const url = new URL(base);
   url.searchParams.set('app', appId);
@@ -133,8 +149,9 @@ export function getShareMetadata(target: ShareTarget): {
     };
   }
 
-  const url = getAppShareUrl(target.app.id);
-  const custom = APP_COPY[target.app.id];
+  const url = getAppShareUrl(target.app.id, target.app.nombre);
+  const cardSlug = resolveStaticShareCardId(target.app.id, target.app.nombre);
+  const custom = cardSlug ? APP_COPY[cardSlug] : undefined;
   const isClosedTest = Boolean(target.app.testingUrl && !target.app.disponible);
 
   if (custom) {
