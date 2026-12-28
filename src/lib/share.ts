@@ -32,7 +32,7 @@ export function getPageShareUrl(): string {
   return getPublicBaseUrl();
 }
 
-function resolveStaticShareCardId(appId: string, appName = ''): string | null {
+export function resolveStaticShareCardId(appId: string, appName = ''): string | null {
   if (STATIC_SHARE_CARD_IDS.has(appId)) return appId;
   const normalizedId = appId.toLowerCase();
   const normalizedName = appName.toLowerCase().replace(/\s+/g, '');
