@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, ExternalLink, Mail, Play } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Mail, Play, Share2 } from 'lucide-react';
 import { getTesterRequestMailto, getYoutubeThumbnailUrl, type AppCatalogItem } from '../types/app';
 import { AppIcon } from './AppIcon';
 
@@ -8,6 +8,7 @@ interface HeroShowcaseProps {
   apps: AppCatalogItem[];
   onPlayVideo: (title: string, url: string) => void;
   onOpenDetail: (appId: string) => void;
+  onShare: (app: AppCatalogItem) => void;
 }
 
 function shortAppName(name: string): string {
@@ -15,7 +16,7 @@ function shortAppName(name: string): string {
   return beforeColon || name;
 }
 
-export function HeroShowcase({ apps, onPlayVideo, onOpenDetail }: HeroShowcaseProps) {
+export function HeroShowcase({ apps, onPlayVideo, onOpenDetail, onShare }: HeroShowcaseProps) {
   const [selectedId, setSelectedId] = useState<string>(() => {
     const featured = apps.find((a) => a.destacada);
     return featured?.id || apps[0]?.id || '';
@@ -173,6 +174,14 @@ export function HeroShowcase({ apps, onPlayVideo, onOpenDetail }: HeroShowcasePr
             >
               <span>Ver ficha</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onShare(activeApp)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/10 border border-white/15 rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Compartir app</span>
             </button>
           </div>
         </motion.div>

@@ -278,7 +278,7 @@ export default function App() {
                     className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-white/10 border border-white/20 rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
                   >
                     <Share2 className="w-4 h-4" aria-hidden="true" />
-                    <span>Compartir</span>
+                    <span>Compartir web</span>
                   </button>
                 </div>
               </div>
@@ -288,6 +288,7 @@ export default function App() {
                   apps={apps}
                   onPlayVideo={(title, url) => setActiveVideo({ title, url })}
                   onOpenDetail={openAppDetail}
+                  onShare={(app) => setShareTarget({ kind: 'app', app })}
                 />
               </div>
             </div>
@@ -567,10 +568,10 @@ export default function App() {
                           type="button"
                           onClick={() => setShareTarget({ kind: 'app', app })}
                           aria-label={`Compartir ${app.nombre}`}
-                          title={`Compartir ${app.nombre}`}
-                          className="inline-flex items-center justify-center p-2 text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 hover:text-slate-900 transition-colors shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
                         >
-                          <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Share2 className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                          <span>Compartir app</span>
                         </button>
                       </div>
                     </div>
