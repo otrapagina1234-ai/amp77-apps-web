@@ -87,7 +87,7 @@ export function DevMenuDrawer({
   } | null>(null);
 
   async function fetchRealReelBlob(slug: string): Promise<Blob> {
-    const res = await fetch(`./reels/${slug}.mp4`, {
+    const res = await fetch(`./reels/${slug}.mp4?v=2`, {
       credentials: 'same-origin',
       cache: 'no-store',
     });
@@ -770,8 +770,8 @@ export function DevMenuDrawer({
                           controls
                           playsInline
                           preload="metadata"
-                          poster={`./reels/${slug}-poster.jpg`}
-                          src={`./reels/${slug}.mp4`}
+                          poster={`./reels/${slug}-poster.jpg?v=2`}
+                          src={`./reels/${slug}.mp4?v=2`}
                           className="w-full h-full object-cover"
                         />
                       </div>
